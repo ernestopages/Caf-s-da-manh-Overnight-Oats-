@@ -163,61 +163,174 @@ const WhatYouFind = () => {
   );
 };
 
-const RecipeCard = ({ title, desc, img }: { title: string, desc: string, img: string }) => (
+const RECIPES = [
+  {
+    title: "⚡ Energético Natural",
+    desc: "Perfeito pra começar o dia com disposição, saciedade e sem aquela fome que aparece antes do almoço.",
+    img: "https://i.ibb.co/4ZPZScBJ/Energ-tico.webp",
+  },
+  {
+    title: "🥭 Tropical Cremoso",
+    desc: "Leve, refrescante e naturalmente doce, parece sobremesa, mas ajuda você a manter o foco na sua rotina saudável.",
+    img: "https://i.ibb.co/G4DH980p/Tropical.webp",
+  },
+  {
+    title: "🍎 Maçã & Canela Termogênico",
+    desc: "Aquele sabor aconchegante que controla a vontade de doce e mantém você satisfeita por horas.",
+    img: "https://i.ibb.co/Y43W1KNw/MA-COM-CANELA.png",
+  },
+  {
+    title: "🍎 Morango Proteico",
+    desc: "Delicado, leve e ideal pra quem quer algo gostoso que ajuda na saciedade e no emagrecimento.",
+    img: "https://i.ibb.co/DHdwzSZY/Morango-Proteico.png",
+  },
+  {
+    title: "☕ Café & Cacau Despertar",
+    desc: "Combinação perfeita pra acordar de verdade e manter energia estável durante o dia.",
+    img: "https://i.ibb.co/zWDQb9Jk/Caf.webp",
+  },
+  {
+    title: "🍌 Banana com Linhaça Cremosa",
+    desc: "Simples, nutritiva e perfeita pra quem quer praticidade sem abrir mão do resultado.",
+    img: "https://i.ibb.co/yFm0NqF8/Banana.webp",
+  },
+];
+
+const RecipeCard = ({ title, desc, img, eager }: { title: string, desc: string, img: string, eager: boolean }) => (
   <div className="bg-white rounded-2xl shadow-md overflow-hidden flex flex-col h-full border border-[#6BCB77]/10">
-    <img 
-      src={img} 
-      alt={title} 
-      className="w-full h-56 object-cover" 
-      width={300} 
-      height={224} 
-      loading="lazy" 
-      decoding="async" 
+    <img
+      src={img}
+      alt={title}
+      className="w-full h-48 object-cover pointer-events-none"
+      width={260}
+      height={192}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      draggable={false}
     />
-    <div className="p-5 flex-grow">
-      <h3 className="font-bold text-lg mb-2 text-[#2F7D32]">{title}</h3>
+    <div className="p-4 flex-grow">
+      <h3 className="font-bold text-base mb-2 text-[#2F7D32] leading-snug">{title}</h3>
       <p className="text-[#4A4A4A] text-sm leading-relaxed">{desc}</p>
     </div>
   </div>
 );
 
+const CAROUSEL_SPEED = 35; // pixels por segundo
+const CAROUSEL_RESUME_MS = 1800; // pausa depois que a pessoa solta
+
+// Anda sozinho e sem fim (3 cópias da lista). Tocar para; soltar faz voltar a andar.
+const RecipesCarousel = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const loop = () => (el.children[RECIPES.length] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let pos = loop();
+    let last = 0;
+    let raf = 0;
+    let holding = false;
+    let resumeAt = 0;
+    let dragX: number | null = null;
+    el.scrollLeft = pos;
+
+    const tick = (now: number) => {
+      const dt = Math.min(now - last, 50);
+      last = now;
+      if (holding || now < resumeAt) {
+        pos = el.scrollLeft;
+      } else {
+        const size = loop();
+        pos += (CAROUSEL_SPEED * dt) / 1000;
+        if (pos >= size * 2) pos -= size;
+        if (pos < size) pos += size;
+        el.scrollLeft = pos;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+
+    const hold = () => { holding = true; };
+    const release = () => {
+      if (!holding) return;
+      holding = false;
+      dragX = null;
+      resumeAt = performance.now() + CAROUSEL_RESUME_MS;
+    };
+    // Enquanto o impulso do dedo ainda estiver rolando, espera terminar
+    const onScroll = () => {
+      const now = performance.now();
+      if (!holding && now < resumeAt) resumeAt = now + CAROUSEL_RESUME_MS;
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) resumeAt = performance.now() + CAROUSEL_RESUME_MS;
+    };
+    const onMouseDown = (e: MouseEvent) => { hold(); dragX = e.clientX; e.preventDefault(); };
+    const onMouseMove = (e: MouseEvent) => {
+      if (dragX === null) return;
+      el.scrollLeft -= e.clientX - dragX;
+      dragX = e.clientX;
+    };
+
+    el.addEventListener('touchstart', hold, { passive: true });
+    el.addEventListener('touchend', release);
+    el.addEventListener('touchcancel', release);
+    el.addEventListener('scroll', onScroll, { passive: true });
+    el.addEventListener('wheel', onWheel, { passive: true });
+    el.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', release);
+
+    // Só anima quando está perto da tela, para não pesar no celular
+    const io = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(raf);
+      if (!entry.isIntersecting) return;
+      setNear(true);
+      if (reduceMotion) return;
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    }, { rootMargin: '400px 0px' });
+    io.observe(el);
+
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+      el.removeEventListener('touchstart', hold);
+      el.removeEventListener('touchend', release);
+      el.removeEventListener('touchcancel', release);
+      el.removeEventListener('scroll', onScroll);
+      el.removeEventListener('wheel', onWheel);
+      el.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', release);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className="relative -mx-6 mb-8 flex overflow-x-auto hide-scrollbar pb-4 cursor-grab active:cursor-grabbing select-none"
+    >
+      {[0, 1, 2].flatMap((copy) =>
+        RECIPES.map((recipe) => (
+          <div key={`${copy}-${recipe.title}`} aria-hidden={copy !== 1} className="shrink-0 w-[260px] mr-4">
+            <RecipeCard {...recipe} eager={near} />
+          </div>
+        ))
+      )}
+    </div>
+  );
+};
+
 const Recipes = () => (
-  <Section className="bg-[#F6F3ED]">
+  <Section className="bg-[#F6F3ED] overflow-hidden">
     <h2 className="text-2xl font-bold text-center mb-10 text-[#2F7D32] uppercase">
       Alguns <Highlight>Cafés da Manhã no Pote</Highlight> que Você Irá Aprender:
     </h2>
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-10">
-      <RecipeCard 
-        title="⚡ Energético Natural"
-        desc="(Perfeito pra começar o dia com disposição, saciedade e sem aquela fome que aparece antes do almoço.)"
-        img="https://i.ibb.co/4ZPZScBJ/Energ-tico.webp"
-      />
-      <RecipeCard 
-        title="🥭 Tropical Cremoso"
-        desc="(Leve, refrescante e naturalmente doce, parece sobremesa, mas ajuda você a manter o foco na sua rotina saudável.)"
-        img="https://i.ibb.co/G4DH980p/Tropical.webp"
-      />
-      <RecipeCard 
-        title="🍎 Maçã & Canela Termogênico"
-        desc="(Aquele sabor aconchegante que controla a vontade de doce e mantém você satisfeita por hours.)"
-        img="https://i.ibb.co/Y43W1KNw/MA-COM-CANELA.png"
-      />
-      <RecipeCard 
-        title="🍎 Morango Proteico"
-        desc="(Delicado, leve e ideal pra quem quer algo gostoso que ajuda na saciedade e no emagrecimento.)"
-        img="https://i.ibb.co/DHdwzSZY/Morango-Proteico.png"
-      />
-      <RecipeCard 
-        title="☕ Café & Cacau Despertar"
-        desc="(Combinação perfeita pra acordar de verdade e manter energia estável durante o dia.)"
-        img="https://i.ibb.co/zWDQb9Jk/Caf.webp"
-      />
-      <RecipeCard 
-        title="🍌 Banana com Linhaça Cremosa"
-        desc="(Simples, nutritiva e perfeita pra quem quer praticidade sem abrir mão do resultado.)"
-        img="https://i.ibb.co/yFm0NqF8/Banana.webp"
-      />
-    </div>
+    <RecipesCarousel />
     <p className="text-center text-sm md:text-base mb-8 font-bold italic text-[#4A4A4A] px-4">
       E muito mais… receitas saborosas e práticas que transformarão sua manhã de forma saudável sem precisar levar nada ao fogo.
     </p>
@@ -263,25 +376,23 @@ const Benefits = () => (
 );
 
 const BonusCard = ({ img, bonusNum, title, price }: { img: string, bonusNum: string, title: string, price: string }) => (
-  <div className="bg-white p-6 rounded-3xl shadow-2xl border border-[#F0EAD6] flex flex-col items-center text-center">
-    <div className="w-full mb-5 relative">
-      <img 
-        src={img} 
-        alt={title} 
-        className="w-full h-auto rounded-2xl shadow-sm"
-        width={400}
-        height={260}
-        loading="lazy"
-        decoding="async"
-      />
-    </div>
-    <h3 className="font-bold text-lg text-[#1C1C1C] leading-tight mb-4">
-      <span className="text-[#B45309] block mb-2 uppercase text-xs tracking-[0.2em] font-bold">{bonusNum}</span>
-      {title}
-    </h3>
-    <div className="flex flex-col items-center justify-center gap-0.5 bg-[#34A853]/5 px-4 py-2 rounded-2xl border border-[#34A853]/20 w-fit">
-      <span className="line-through text-[#7A7A7A] text-[10px] font-bold tracking-tight opacity-60">Valor: {price}</span>
-      <span className="text-[#34A853] font-bold text-xl leading-none">R$ 0,00</span>
+  <div className="bg-white p-3 rounded-2xl shadow-lg border border-[#F0EAD6] flex items-center gap-4 text-left">
+    <img
+      src={img}
+      alt={title}
+      className="w-28 h-28 shrink-0 object-cover object-[55%_50%] rounded-xl"
+      width={112}
+      height={112}
+      loading="lazy"
+      decoding="async"
+    />
+    <div className="min-w-0">
+      <span className="text-[#B45309] block mb-1 uppercase text-[11px] tracking-[0.15em] font-bold">{bonusNum}</span>
+      <h3 className="font-bold text-[15px] sm:text-lg text-[#1C1C1C] leading-snug mb-1.5">{title}</h3>
+      <p className="flex items-baseline gap-2">
+        <span className="line-through text-[#7A7A7A] text-xs">{price}</span>
+        <span className="text-[#34A853] font-bold text-base">R$ 0,00</span>
+      </p>
     </div>
   </div>
 );
@@ -291,7 +402,7 @@ const Bonus = () => (
     <h2 className="text-3xl font-bold text-center mb-10 text-[#2F7D32] leading-tight">
       Você Ainda Irá Receber <br/><Highlight>+3 Bônus Exclusivos</Highlight>:
     </h2>
-    <div className="space-y-10 mb-12">
+    <div className="space-y-4 mb-10">
       <BonusCard
         img="https://i.ibb.co/B2YPt2J1/B-nus-1.webp"
         bonusNum="Bônus 01"
@@ -612,6 +723,11 @@ const FAQ = () => (
         q="Preciso de ter balança ou utensílios específicos?" 
         a="Não precisa de nada disso. Você só precisa de potes, colheres, uma faca e uma tábua de corte."
       />
+    </div>
+    <div className="mt-10">
+      <Button href={CHECKOUT_URL} className="py-5 shadow-[#2F7D32]/40">
+        QUERO COMPRAR AGORA
+      </Button>
     </div>
   </Section>
 );
