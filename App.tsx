@@ -11,7 +11,7 @@ import {
 
 // --- Utility Components ---
 
-const CHECKOUT_URL = "https://pay.wiapy.com/6a8394454d1fc56194e2f2f9";
+const CHECKOUT_URL = "https://guiasdaamanda.mycartpanda.com/checkout/215543431:1";
 
 const Button = ({ children, onClick, className = "", href }: React.PropsWithChildren<{ onClick?: () => void, className?: string, href?: string }>) => {
   const baseClasses = `w-full py-4 px-4 rounded-xl font-bold text-[15px] sm:text-lg uppercase tracking-wider transition-all duration-300 shadow-lg active:scale-95 bg-[#2F7D32] text-white hover:brightness-110 whitespace-nowrap flex items-center justify-center btn-pulse ${className}`;
@@ -93,7 +93,7 @@ const Hero = () => {
       <div className="mb-10 rounded-2xl overflow-hidden shadow-2xl scale-105 transform origin-center border-2 border-[#2F7D32]">
         <img
           src="https://i.ibb.co/SDmQ5nnp/CAPA.webp"
-          alt="Capa do E-book Overnight Oats"
+          alt="Capa do guia Overnight Oats"
           className="w-full h-auto object-cover"
           width={651}
           height={434}
