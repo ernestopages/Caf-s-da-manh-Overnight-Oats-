@@ -551,7 +551,7 @@ const Expert = () => (
       <div className="max-w-[320px] mx-auto rounded-3xl overflow-hidden shadow-2xl border-4 border-white mb-6">
         <img 
           src="https://i.ibb.co/Df8Nw2qJ/EXPERT.webp" 
-          alt="Laura Freitas" 
+          alt="Laura Amanda" 
           className="w-full h-auto object-cover" 
           width={320}
           height={320}
@@ -562,10 +562,10 @@ const Expert = () => (
       <h2 className="text-2xl font-bold text-[#2F7D32] mb-1">
         QUEM SOU EU?
       </h2>
-      <h3 className="text-xl font-bold text-[#1B3022]">Overnight Oats da Laura</h3>
+      <h3 className="text-xl font-bold text-[#1B3022]">Overnight Oats da Laura Amanda</h3>
     </div>
     <div className="space-y-4 text-[#4A4A4A] leading-relaxed text-sm sm:text-base font-normal">
-      <p>Meu nome é Laura Freitas e, por muito tempo, café da manhã era um problema pra mim. Eu acordava sem tempo, comia qualquer coisa e sentia fome rápido ou simplesmente pulava essa refeição… E isso bagunçava todo o resto do meu dia. Eu tentava me organizar, tentava ‘comer melhor’, mas sempre desistia depois de alguns dias.</p>
+      <p>Meu nome é Laura Amanda e, por muito tempo, café da manhã era um problema pra mim. Eu acordava sem tempo, comia qualquer coisa e sentia fome rápido ou simplesmente pulava essa refeição… E isso bagunçava todo o resto do meu dia. Eu tentava me organizar, tentava ‘comer melhor’, mas sempre desistia depois de alguns dias.</p>
       <p>Tudo começou a mudar quando descobri uma forma simples de deixar meus cafés da manhã prontos com antecedência, práticos, saudáveis, gostosos e que realmente saciam.</p>
       <p>Não foi força de vontade que resolveu. Foi organização.</p>
       <p>Quando comecei a deixar meus cafés prontos em potes, parei de pular refeições, parei de comer besteira por falta de tempo e finalmente consegui manter constância sem sofrimento. E o melhor: são tão gostosos que parecem sobremesa, mas trabalham a favor do meu corpo e dos meus objetivos.</p>
@@ -659,7 +659,7 @@ const Testimonials = () => {
       </div>
 
       <div className="mt-12">
-        <Button onClick={() => document.getElementById('oferta')?.scrollIntoView({ behavior: 'smooth' })} className="shadow-[#2F7D32]/30">
+        <Button href={CHECKOUT_URL} className="shadow-[#2F7D32]/30">
           QUERO COMPRAR AGORA
         </Button>
       </div>
@@ -735,7 +735,7 @@ const FAQ = () => (
 const Footer = () => (
   <footer className="bg-[#1C1C1C] text-white/50 py-10 px-6 text-center text-sm font-normal">
     <div className="max-w-2xl mx-auto space-y-4">
-      <p>© 2024 Overnight Oats da Laura. Todos os direitos reservados.</p>
+      <p>© 2024 Overnight Oats da Laura Amanda. Todos os direitos reservados.</p>
       <div className="flex justify-center gap-6">
         <a href="#" className="hover:text-white transition-colors">Políticas de Privacidade</a>
         <a href="#" className="hover:text-white transition-colors">Termos de Uso</a>
